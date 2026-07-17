@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Tracking Pengiriman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body id="tracking-page">
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                 <img src="assets/images/logo-ut.png" alt="Logo UT">
+                <h1>SITTA</h1>
+            </div>
+            <nav id="nav-menu">
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                 <div>
+                    <h2>Tracking Pengiriman</h2>
+                    <p id="user-info">Lacak status pengiriman bahan ajar.</p>
+                </div>
+                 <button id="logout-btn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>Logout
+                </button>
+            </header>
+
+            <section class="content-card">
+                <form id="tracking-form" class="tracking-form">
+                    <input type="text" id="do-number" class="form-control" placeholder="Masukkan Nomor Delivery Order (e.g., 2023001234)" required>
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i> Cari
+                    </button>
+                </form>
+
+                <div id="tracking-results">
+                     <p style="text-align: center; color: var(--text-secondary);">Silakan masukkan nomor DO untuk melihat detail pengiriman.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
+

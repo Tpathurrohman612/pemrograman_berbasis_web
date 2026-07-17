@@ -1,0 +1,232 @@
+<!-- ORDER FORM TEMPLATE -->
+<div class="card">
+  <div class="card-title">
+    <span class="card-title-icon">📝</span>
+    Form Pemesanan Bahan Ajar
+  </div>
+
+  <!-- Form Pemesanan -->
+  <div
+    style="
+      background-color: #f9f9f9;
+      padding: 20px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    "
+  >
+    <h3 style="margin-bottom: 20px">📋 Data Pemesanan</h3>
+
+    <!-- Nomor DO (Auto-generated) -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nomor DO (Auto-Generated)</label>
+        <input
+          v-model="orderForm.DO"
+          type="text"
+          disabled
+          style="background-color: #e8e8e8; cursor: not-allowed"
+        />
+      </div>
+    </div>
+
+    <!-- NIM & Nama -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>NIM *</label>
+        <input
+          v-model="orderForm.nim"
+          type="text"
+          placeholder="Contoh: 530123456"
+          :class="{ 'is-invalid': formSubmitted && !orderForm.nim }"
+        />
+      </div>
+      <div class="form-group">
+        <label>Nama Pemesan *</label>
+        <input
+          v-model="orderForm.nama"
+          type="text"
+          placeholder="Nama lengkap"
+          :class="{ 'is-invalid': formSubmitted && !orderForm.nama }"
+        />
+      </div>
+    </div>
+
+    <!-- Ekspedisi & Tanggal Kirim -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ekspedisi</label>
+        <select v-model="orderForm.ekspedisi">
+          <option
+            v-for="option in pengirimanList"
+            :key="option.kode"
+            :value="option.kode"
+          >
+            {{ option.nama }}
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Kirim *</label>
+        <input
+          v-model="orderForm.tanggalKirim"
+          type="date"
+          :class="{ 'is-invalid': formSubmitted && !orderForm.tanggalKirim }"
+        />
+      </div>
+    </div>
+
+    <div
+      v-if="orderForm.tanggalKirim"
+      style="
+        padding: 10px;
+        background-color: #e8f5e9;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        color: #2e7d32;
+      "
+    >
+      📅 Tanggal Kirim: <strong>{{ displayTanggalKirim }}</strong>
+    </div>
+
+    <!-- Paket Selection -->
+    <div class="form-group">
+      <label>Pilih Paket Bahan Ajar *</label>
+      <select
+        v-model="orderForm.paketKode"
+        @change="selectPaket(orderForm.paketKode)"
+        :class="{ 'is-invalid': formSubmitted && !orderForm.paketKode }"
+      >
+        <option value="">-- Pilih Paket --</option>
+        <option
+          v-for="paket in paketList"
+          :key="paket.kode"
+          :value="paket.kode"
+        >
+          {{ paket.nama }} ({{ formatCurrency(paket.harga) }})
+        </option>
+      </select>
+    </div>
+
+    <!-- Paket Detail -->
+    <div
+      v-if="selectedPaket"
+      style="
+        padding: 15px;
+        background-color: #e3f2fd;
+        border-radius: 4px;
+        margin-bottom: 15px;
+      "
+    >
+      <h4 style="margin-bottom: 10px">
+        📦 Detail Paket: {{ selectedPaket.nama }}
+      </h4>
+
+      <div v-if="paketDetail.length > 0" class="table-wrapper">
+        <table style="font-size: 14px">
+          <thead>
+            <tr>
+              <th>Kode MK</th>
+              <th>Judul MK</th>
+              <th>Harga Satuan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in paketDetail" :key="item.kode">
+              <td>{{ item.kode }}</td>
+              <td>{{ item.judul }}</td>
+              <td>{{ formatCurrency(item.harga) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        style="
+          text-align: right;
+          margin-top: 15px;
+          padding-top: 15px;
+          border-top: 2px solid #90caf9;
+        "
+      >
+        <div style="font-size: 18px">
+          <strong>Total Harga Paket:</strong> {{ formatCurrency(orderForm.total)
+          }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="btn-group" style="justify-content: flex-start">
+      <button
+        class="btn btn-success"
+        @click="submitOrder"
+        :disabled="!isFormValid"
+      >
+        ✓ Buat Pesanan
+      </button>
+      <button class="btn btn-secondary" @click="resetForm">
+        🔄 Reset Form
+      </button>
+    </div>
+
+    <p class="font-small text-muted" style="margin-top: 15px">
+      <strong>Keterangan:</strong> * = Wajib diisi. Pastikan semua data sudah
+      benar sebelum mengirim.
+    </p>
+  </div>
+
+  <!-- Orders History -->
+  <div v-if="ordersList.length > 0">
+    <div class="divider"></div>
+    <h3 style="margin-bottom: 20px">📜 Riwayat Pesanan</h3>
+
+    <div
+      v-for="(orderObj, index) in ordersList"
+      :key="index"
+      class="card"
+      style="background-color: #f9f9f9; margin-bottom: 15px"
+    >
+      <div v-for="(order, doNo) in orderObj" :key="doNo">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+          "
+        >
+          <div>
+            <div class="text-muted font-small">Nomor DO</div>
+            <div class="font-bold">{{ doNo }}</div>
+          </div>
+          <div>
+            <div class="text-muted font-small">Nama Pemesan</div>
+            <div class="font-bold">{{ order.nama }} ({{ order.nim }})</div>
+          </div>
+          <div>
+            <div class="text-muted font-small">Total Harga</div>
+            <div class="font-bold">{{ formatCurrency(order.total) }}</div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px">
+          <div>
+            <div class="text-muted font-small">Paket</div>
+            <div>{{ order.paket }}</div>
+          </div>
+          <div>
+            <div class="text-muted font-small">Ekspedisi</div>
+            <div>{{ order.ekspedisi }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-else class="empty-state" style="margin-top: 30px">
+    <div class="empty-state-icon">📭</div>
+    <div class="empty-state-text">Belum ada pesanan</div>
+    <div class="text-muted">
+      Pesanan baru akan tampil di sini setelah dibuat
+    </div>
+  </div>
+</div>

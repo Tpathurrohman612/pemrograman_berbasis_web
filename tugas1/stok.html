@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Informasi Stok Bahan Ajar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body id="stok-page">
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                 <img src="assets/images/logo-ut.png" alt="Logo UT">
+                <h1>SITTA</h1>
+            </div>
+            <nav id="nav-menu">
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <div>
+                    <h2>Informasi Bahan Ajar</h2>
+                    <p id="user-info">Login sebagai [Nama Pengguna]</p>
+                </div>
+                <div class="header-actions">
+                    <button id="add-stock-btn" class="btn-add-stock" style="display: none;">
+                        <i class="fas fa-plus"></i>Tambah Bahan Ajar
+                    </button>
+                    <button id="logout-btn" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>Logout
+                    </button>
+                </div>
+            </header>
+
+            <section class="content-card">
+                <div class="table-container">
+                    <table class="data-table stok-table">
+                        <thead>
+                            <tr>
+                                <th>Kode Lokasi</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Stok</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stok-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
+

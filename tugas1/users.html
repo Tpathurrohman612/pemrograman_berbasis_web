@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Kelola Pengguna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body id="user-page">
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                 <img src="assets/images/logo-ut.png" alt="Logo UT">
+                <h1>SITTA</h1>
+            </div>
+            <nav id="nav-menu">
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                 <div>
+                    <h2>Kelola Pengguna</h2>
+                    <p id="user-info">Tambah, edit, atau hapus data pengguna sistem.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="add-user-btn" class="btn-add-user">
+                        <i class="fas fa-user-plus"></i>Tambah Pengguna
+                    </button>
+                    <button id="logout-btn" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>Logout
+                    </button>
+                </div>
+            </header>
+
+            <section class="content-card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Lokasi</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

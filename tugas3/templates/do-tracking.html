@@ -1,0 +1,197 @@
+<!-- DO TRACKING TEMPLATE -->
+<div class="card">
+  <div class="card-title">
+    <span class="card-title-icon">🚚</span>
+    Tracking Delivery Order
+  </div>
+
+  <!-- Search Bar -->
+  <div class="form-row">
+    <div class="form-group search-input">
+      <label>Cari berdasarkan:</label>
+      <div style="display: flex; gap: 10px">
+        <select v-model="searchType" style="flex: 0 0 150px">
+          <option value="DO">Nomor DO</option>
+          <option value="nim">NIM</option>
+        </select>
+        <input
+          v-model="searchQuery"
+          type="text"
+          :placeholder="searchType === 'DO' ? 'Cari nomor DO...' : 'Cari NIM...'"
+          @keydown="handleSearch"
+          style="flex: 1"
+        />
+      </div>
+      <p class="font-small text-muted" style="margin-top: 8px">
+        💡 Tekan <kbd>Enter</kbd> untuk mencari, <kbd>Esc</kbd> untuk reset
+      </p>
+    </div>
+  </div>
+
+  <!-- Tracking List -->
+  <div v-if="filteredTracking.length > 0" style="margin-top: 20px">
+    <div
+      v-for="tracking in filteredTracking"
+      :key="tracking.DO"
+      class="card"
+      style="background-color: #f9f9f9; margin-bottom: 15px; cursor: pointer"
+      @click="selectTracking(tracking)"
+    >
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px">
+        <div>
+          <div class="text-muted font-small">Nomor DO</div>
+          <div class="font-bold">{{ tracking.DO }}</div>
+        </div>
+        <div>
+          <div class="text-muted font-small">NIM & Nama</div>
+          <div class="font-bold">{{ tracking.nim }} - {{ tracking.nama }}</div>
+        </div>
+        <div>
+          <div class="text-muted font-small">Total Harga</div>
+          <div class="font-bold">{{ formatCurrency(tracking.total) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-else class="empty-state" style="margin-top: 20px">
+    <div class="empty-state-icon">📭</div>
+    <div class="empty-state-text">Tidak ada data tracking</div>
+    <div class="text-muted">Silakan cari dengan nomor DO atau NIM</div>
+  </div>
+
+  <!-- Detail Tracking -->
+  <div
+    v-if="selectedTracking"
+    class="card"
+    style="margin-top: 20px; border: 2px solid #667eea"
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      "
+    >
+      <h3>📋 Detail Pesanan: {{ selectedTracking.DO }}</h3>
+      <button class="btn btn-secondary btn-sm" @click="selectedTracking = null">
+        Tutup
+      </button>
+    </div>
+
+    <!-- Order Info -->
+    <div
+      style="
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 4px;
+      "
+    >
+      <div>
+        <div class="text-muted font-small">Nomor DO</div>
+        <div class="font-bold">{{ selectedTracking.DO }}</div>
+      </div>
+      <div>
+        <div class="text-muted font-small">NIM</div>
+        <div class="font-bold">{{ selectedTracking.nim }}</div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Nama Pemesan</div>
+        <div class="font-bold">{{ selectedTracking.nama }}</div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Ekspedisi</div>
+        <div class="font-bold">{{ selectedTracking.ekspedisi }}</div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Tanggal Kirim</div>
+        <div class="font-bold">
+          {{ formatTanggal(selectedTracking.tanggalKirim) }}
+        </div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Total Harga</div>
+        <div class="font-bold">
+          {{ formatCurrency(selectedTracking.total) }}
+        </div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Status</div>
+        <div class="font-bold">{{ selectedTracking.status }}</div>
+      </div>
+      <div>
+        <div class="text-muted font-small">Paket</div>
+        <div class="font-bold">{{ selectedTracking.paket }}</div>
+      </div>
+    </div>
+
+    <!-- Progress Timeline -->
+    <div style="margin-bottom: 20px">
+      <h4 style="margin-bottom: 15px">📍 Perjalanan Pengiriman</h4>
+      <div
+        v-if="selectedTracking.perjalanan && selectedTracking.perjalanan.length > 0"
+      >
+        <div
+          v-for="(item, index) in selectedTracking.perjalanan"
+          :key="index"
+          class="progress-item"
+        >
+          <div class="progress-time">⏱ {{ item.waktu }}</div>
+          <div class="progress-description">{{ item.keterangan }}</div>
+        </div>
+      </div>
+      <div v-else class="text-muted">Belum ada progress pengiriman</div>
+    </div>
+
+    <!-- Add Progress Form -->
+    <div style="border-top: 1px solid #e0e0e0; padding-top: 20px">
+      <button
+        v-if="!showProgressForm"
+        class="btn btn-primary"
+        @click="showProgressForm = true"
+      >
+        ➕ Tambah Progress
+      </button>
+
+      <div
+        v-else
+        style="background-color: #f9f9f9; padding: 15px; border-radius: 4px"
+      >
+        <h4 style="margin-bottom: 15px">Tambah Status Pengiriman</h4>
+
+        <div class="form-group">
+          <label>Waktu</label>
+          <input
+            v-model="newProgressItem.waktu"
+            type="text"
+            :placeholder="getCurrentTime()"
+            disabled
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Keterangan *</label>
+          <textarea
+            v-model="newProgressItem.keterangan"
+            placeholder="Masukkan keterangan progress"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-success" @click="addProgress">
+            💾 Simpan Progress
+          </button>
+          <button class="btn btn-secondary" @click="showProgressForm = false">
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

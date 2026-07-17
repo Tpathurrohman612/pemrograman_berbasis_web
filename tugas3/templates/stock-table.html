@@ -1,0 +1,229 @@
+<!-- STOCK TABLE TEMPLATE -->
+<div class="card">
+  <div class="card-title">
+    <span class="card-title-icon">📦</span>
+    Manajemen Stok Bahan Ajar
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="form-group">
+      <label>Filter UT Daerah</label>
+      <select v-model="filterUtDaerah" @change="filterKategori = ''">
+        <option value="">-- Semua UT Daerah --</option>
+        <option
+          v-for="utDaerah in uniqueUtDaerah"
+          :key="utDaerah"
+          :value="utDaerah"
+        >
+          {{ utDaerah }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group" v-if="filterUtDaerah">
+      <label>Filter Kategori</label>
+      <select v-model="filterKategori">
+        <option value="">-- Semua Kategori --</option>
+        <option
+          v-for="kategori in filteredKategori"
+          :key="kategori"
+          :value="kategori"
+        >
+          {{ kategori }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label style="margin-bottom: 20px">Filter Re-order</label>
+      <div style="padding-top: 8px">
+        <input type="checkbox" v-model="filterReorder" id="filterReorder" />
+        <label
+          for="filterReorder"
+          style="display: inline; margin-left: 8px; font-weight: normal"
+        >
+          Hanya tampilkan stok perlu re-order
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Stok -->
+  <div v-if="filteredStokTable.length > 0" class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th @click="setSortField('kode')" style="cursor: pointer">
+            Kode MK
+            <span v-if="sortField === 'kode'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+            >
+          </th>
+          <th @click="setSortField('judul')" style="cursor: pointer">
+            Judul
+            <span v-if="sortField === 'judul'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+            >
+          </th>
+          <th>Kategori</th>
+          <th>UT Daerah</th>
+          <th>Lokasi Rak</th>
+          <th @click="setSortField('harga')" style="cursor: pointer">
+            Harga
+            <span v-if="sortField === 'harga'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+            >
+          </th>
+          <th @click="setSortField('qty')" style="cursor: pointer">
+            Qty Stok
+            <span v-if="sortField === 'qty'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+            >
+          </th>
+          <th>Safety Stock</th>
+          <th>Status</th>
+          <th style="text-align: center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="stok in filteredStokTable" :key="stok.id">
+          <td><strong>{{ stok.kode }}</strong></td>
+          <td>{{ stok.judul }}</td>
+          <td>{{ stok.kategori }}</td>
+          <td>{{ stok.upbjj }}</td>
+          <td>{{ stok.lokasiRak }}</td>
+          <td>{{ formatCurrency(stok.harga) }}</td>
+          <td>{{ stok.qty }} buah</td>
+          <td>{{ stok.safety }} buah</td>
+          <td>
+            <status-badge
+              :stok="stok.qty"
+              :safety-stock="stok.safety"
+            ></status-badge>
+          </td>
+          <td style="text-align: center">
+            <button class="btn-icon" @click="editStok(stok.id)" title="Edit">
+              ✎
+            </button>
+            <button
+              class="btn-icon delete"
+              @click="deleteStok(stok.id)"
+              title="Hapus"
+            >
+              🗑
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div v-else class="empty-state">
+    <div class="empty-state-icon">📭</div>
+    <div class="empty-state-text">Tidak ada data stok</div>
+    <div class="text-muted">Silakan buat data stok baru di bawah</div>
+  </div>
+
+  <!-- Form CRUD Stok -->
+  <div class="stok-form-section">
+    <div class="divider"></div>
+    <h3 style="margin-bottom: 20px">
+      {{ formMode === 'create' ? '➕ Tambah Stok Baru' : '✎ Edit Stok' }}
+    </h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kode MK *</label>
+        <input
+          v-model="newStokForm.kode"
+          type="text"
+          placeholder="Contoh: EKMA4116"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+      <div class="form-group">
+        <label>Judul Mata Kuliah *</label>
+        <input
+          v-model="newStokForm.judul"
+          type="text"
+          placeholder="Judul lengkap MK"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kategori *</label>
+        <input
+          v-model="newStokForm.kategori"
+          type="text"
+          placeholder="Contoh: MK Wajib"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+      <div class="form-group">
+        <label>UT Daerah *</label>
+        <input
+          v-model="newStokForm.upbjj"
+          type="text"
+          placeholder="Contoh: Jakarta"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Lokasi Rak</label>
+        <input
+          v-model="newStokForm.lokasiRak"
+          type="text"
+          placeholder="Contoh: R1-A3"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input
+          v-model="newStokForm.harga"
+          type="number"
+          placeholder="0"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Quantity Stok</label>
+        <input
+          v-model="newStokForm.qty"
+          type="number"
+          placeholder="0"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+      <div class="form-group">
+        <label>Safety Stock</label>
+        <input
+          v-model="newStokForm.safety"
+          type="number"
+          placeholder="0"
+          @keydown="handleFormKeydown"
+        />
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" @click="saveStok">
+        {{ formMode === 'create' ? '➕ Tambah' : '💾 Simpan Perubahan' }}
+      </button>
+      <button class="btn btn-secondary" @click="resetForm">Batal</button>
+    </div>
+    <p class="font-small text-muted" style="margin-top: 10px">
+      💡 Tips: Tekan <kbd>Enter</kbd> untuk menyimpan dengan cepat
+    </p>
+  </div>
+</div>
